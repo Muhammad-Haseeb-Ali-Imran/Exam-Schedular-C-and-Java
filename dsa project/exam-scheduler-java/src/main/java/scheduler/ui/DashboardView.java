@@ -19,16 +19,11 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import scheduler.algorithm.DSaturScheduler;
-import scheduler.algorithm.RoomAllocator;
-import scheduler.algorithm.WelshPowellScheduler;
-import scheduler.graph.ConflictGraph;
 import scheduler.io.CppBackendBridge;
 import scheduler.io.FileDataLoader;
 import scheduler.model.Course;
 import scheduler.model.Room;
 import scheduler.model.ScheduledExam;
-import scheduler.testing.BenchmarkRunner;
 import scheduler.testing.RandomDataGenerator;
 import scheduler.testing.ScheduleChecker;
 
@@ -49,7 +44,6 @@ public class DashboardView {
     private final Scene scene;
     private final List<Course> loadedCourses = new ArrayList<>();
     private final List<Room> loadedRooms = new ArrayList<>(FileDataLoader.getDefaultRooms());
-    private ConflictGraph cachedGraph = null;
 
     private final TextArea logArea;
     private final Label statusLabel;
@@ -230,9 +224,8 @@ public class DashboardView {
         if (!courses.isEmpty()) {
             loadedCourses.clear();
             loadedCourses.addAll(courses);
-            cachedGraph = new ConflictGraph(loadedCourses);
-            log(String.format("[GRAPH] Built ConflictGraph ONCE: %d courses, %d clash edges in %.2f ms.",
-                    cachedGraph.getVertexCount(), cachedGraph.getEdgeCount(), cachedGraph.getBuildTimeMs()));
+            log(String.format("[DATA] Loaded %d courses (C++ backend will build ConflictGraph).",
+                    loadedCourses.size()));
             updateStatus("Loaded: " + loadedCourses.size() + " courses | Rooms: " + loadedRooms.size(), "#48bb78");
         }
     }
@@ -257,12 +250,9 @@ public class DashboardView {
         loadedCourses.addAll(ds.getCourses());
         loadedRooms.clear();
         loadedRooms.addAll(ds.getRooms());
-        cachedGraph = new ConflictGraph(loadedCourses);
 
         logArea.clear();
         logArea.setText("[DATASET] Loaded " + ds.getName());
-        log(String.format("[GRAPH] Built ConflictGraph ONCE: %d courses, %d clash edges in %.2f ms.",
-                cachedGraph.getVertexCount(), cachedGraph.getEdgeCount(), cachedGraph.getBuildTimeMs()));
         log("[ROOMS] Available rooms: " + loadedRooms);
         updateStatus(ds.getName() + " | Rooms: " + loadedRooms.size(), "#48bb78");
         checkerLabel.setText("Checker: Ready - click Generate Schedule");
@@ -277,10 +267,6 @@ public class DashboardView {
             alert.setContentText("Upload an Excel/CSV file, or click 'Small Hand-Check Sample' or 'Random 3000 Students'.");
             alert.showAndWait();
             return;
-        }
-
-        if (cachedGraph == null) {
-            cachedGraph = new ConflictGraph(loadedCourses);
         }
 
         boolean useDSatur = algorithmBox.getSelectionModel().getSelectedIndex() == 0;
