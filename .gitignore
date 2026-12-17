@@ -1,0 +1,12 @@
+# Compiled binaries & build artifacts
+*.exe
+*.o
+*.obj
+*.class
+*.jar
+target/
+.vscode/
+
+# Generated output CSVs
+schedule.csv
+student_schedule.csv
