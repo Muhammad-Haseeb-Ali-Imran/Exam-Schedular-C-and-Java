@@ -28,3 +28,8 @@ cd "dsa project\exam-scheduler-java"
 .\run.bat
 ```
 Default login password: `admin123`.
+
+## Contributors
+- **Muhammad Haseeb Ali Imran** (`Muhammad-Haseeb-Ali-Imran`)
+- **Muhammad Bin Shahzad** (`mhmd-bn-shzd`)
+
