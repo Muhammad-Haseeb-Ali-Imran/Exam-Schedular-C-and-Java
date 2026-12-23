@@ -11,10 +11,6 @@ public:
     static bool writeCourseScheduleCSV(const std::string& path,
                                        const std::vector<model::ScheduledExam>& schedule);
 
-    static bool writeStudentScheduleCSV(const std::string& path,
-                                        const std::vector<model::Course>& courses,
-                                        const std::vector<model::ScheduledExam>& schedule);
-
     static void printTimetable(const std::vector<model::ScheduledExam>& schedule,
                                int maxSlotsToShow = 12);
 };

@@ -8,11 +8,13 @@
 
 namespace io {
 
+// Writes the course-level timetable to a CSV file sorted by timeslot, then course code.
 bool ScheduleExporter::writeCourseScheduleCSV(const std::string& path,
                                               const std::vector<model::ScheduledExam>& schedule) {
     std::ofstream fout(path);
     if (!fout.is_open()) return false;
 
+    // Copy so the original schedule vector isn't modified
     std::vector<model::ScheduledExam> sorted = schedule;
     std::sort(sorted.begin(), sorted.end(), [](const model::ScheduledExam& a, const model::ScheduledExam& b) {
         if (a.timeslot.slotIndex != b.timeslot.slotIndex)
@@ -29,46 +31,9 @@ bool ScheduleExporter::writeCourseScheduleCSV(const std::string& path,
     return true;
 }
 
-bool ScheduleExporter::writeStudentScheduleCSV(const std::string& path,
-                                               const std::vector<model::Course>& courses,
-                                               const std::vector<model::ScheduledExam>& schedule) {
-    std::ofstream fout(path);
-    if (!fout.is_open()) return false;
-
-    std::unordered_map<int, model::Timeslot> slotOfCourse;
-    for (const auto& exam : schedule) {
-        slotOfCourse[exam.courseIdx] = exam.timeslot;
-    }
-
-    struct Entry {
-        int slotIdx;
-        std::string courseCode;
-        model::Timeslot ts;
-    };
-    std::map<std::string, std::vector<Entry>> studentExams;
-
-    for (size_t c = 0; c < courses.size(); ++c) {
-        auto it = slotOfCourse.find(static_cast<int>(c));
-        if (it == slotOfCourse.end()) continue;
-        for (const std::string& sid : courses[c].students) {
-            studentExams[sid].push_back({it->second.slotIndex, courses[c].code, it->second});
-        }
-    }
-
-    fout << "StudentID,Course,Day,Slot\n";
-    for (auto& kv : studentExams) {
-        std::sort(kv.second.begin(), kv.second.end(), [](const Entry& a, const Entry& b) {
-            return a.slotIdx < b.slotIdx;
-        });
-        for (const auto& e : kv.second) {
-            fout << kv.first << "," << e.courseCode << ","
-                 << e.ts.day() << "," << e.ts.slotInDay() << "\n";
-        }
-    }
-    return true;
-}
-
+// Prints a formatted timetable to stdout, capped at maxSlotsToShow timeslots.
 void ScheduleExporter::printTimetable(const std::vector<model::ScheduledExam>& schedule, int maxSlotsToShow) {
+    // Group pointers by slotIndex (sorted) to avoid copying ScheduledExam objects
     std::map<int, std::vector<const model::ScheduledExam*>> bySlot;
     for (const auto& exam : schedule) {
         bySlot[exam.timeslot.slotIndex].push_back(&exam);
